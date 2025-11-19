@@ -1,0 +1,67 @@
+Plan de test fonctionnel – Plateforme INTIA
+===========================================
+
+1. Objectifs
+------------
+- Vérifier que les fonctionnalités clés (clients, polices, tableau de bord) répondent aux exigences métier.
+- Garantir la stabilité de la stack (Django REST + React) avant déploiement.
+- Couvrir les flux critiques avec des tests automatisés et exploratoires.
+
+2. Portée
+---------
+- API REST (endpoints /branches, /clients, /policies, /policies/dashboard).
+- Interface React (formulaires, tableaux, graphique).
+- Tests non couverts : authentification (hors périmètre), intégration avec systèmes tiers.
+
+3. Stratégie
+------------
+3.1 Tests automatisés backend
+    - Outil : Django TestCase + APITestCase (rest_framework.test).
+    - Scripts fournis dans core/tests.py.
+    - Commande : `cd backend && ..\.venv\Scripts\python manage.py test`.
+    - Cas couverts : création client via API, création de police liée.
+
+3.2 Tests manuels frontend
+    - Lancer `npm run dev` puis vérifier :
+        1. Chargement initial (KPI, tableau vide, graphique).
+        2. Création client : formulaire valide/invalide (ex.: champs obligatoires).
+        3. Mise à jour client : edit inline.
+        4. Suppression client (avec confirmation) + comportement si client utilisé par une police (erreur affichée).
+        5. Création police : cohérence des montants, validation des dates (début < fin).
+        6. Mise à jour & suppression d’une police.
+        7. Rafraîchissement des KPI et du graphique suite aux opérations.
+
+3.3 Tests d’intégration bout-à-bout
+    - Scénario « nouveau client + police » :
+        * Créer client Douala.
+        * Créer police Santé rattachée.
+        * Vérifier dashboard (compteur polices, primes, badge succursale).
+    - Scénario « régularisation » :
+        * Modifier statut d’une police (ACTIVE → SUSPENDED) et vérifier l’impact sur KPI « polices actives ».
+
+3.4 Tests non fonctionnels
+    - Performance locale : mesurer temps de réponse API (<300 ms) avec Postman/Thunder Client.
+    - Accessibilité rapide : vérifier contraste (Chrome Lighthouse), focus états sur boutons.
+
+4. Données de test
+------------------
+- Branches seedées automatiquement (HQ, Douala, Yaoundé).
+- Clients exemples :
+    1. Nadine Mboa – Douala – id CM1234567.
+    2. Joel Simo – Yaoundé – id CM7654321.
+- Polices :
+    - POL-0001 : Auto active, prime 150 000 FCFA.
+    - POL-0002 : Santé en brouillon, prime 90 000 FCFA.
+
+5. Critères d’acceptation
+-------------------------
+- Toutes les opérations CRUD doivent retourner les codes HTTP appropriés.
+- Aucun crash JS ou erreur non gérée côté console navigateur.
+- Résultats tests Django = OK.
+- KPI cohérents après opérations successives.
+
+6. Traçabilité et rapport
+-------------------------
+- Suivi des anomalies dans GitHub Issues (ou tableau Kanban).
+- Rapport final : nombre de tests exécutés, anomalies critiques restantes, recommandations.
+

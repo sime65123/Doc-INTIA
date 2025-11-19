@@ -1,0 +1,63 @@
+INTIA Assurance – Spécifications techniques (Version 1.0)
+=========================================================
+
+1. Contexte et objectifs
+------------------------
+- INTIA Assurance dispose d’une direction générale et de deux succursales (Douala / Yaoundé) qui souhaitent suivre les clients et les polices émises.
+- Objectif : disposer d’une application web moderne permettant d’ajouter, modifier, supprimer et consulter les clients ainsi que leurs assurances, avec traçabilité par succursale.
+- Contraintes : stack imposée (React pour le front, Django pour le backend), livrables documentaires (spécifications, plan de test, guide d’installation, monitoring), code versionné sur Git.
+
+2. Périmètre fonctionnel
+------------------------
+2.1 Gestion des clients
+    - CRUD client (données personnelles, contact, rattachement succursale).
+    - Unicité sur email et numéro d’identification.
+    - Visualisation filtrée/recherchable.
+
+2.2 Gestion des polices d’assurance
+    - CRUD des polices avec informations clés (type, période, prime, couverture, statut, notes).
+    - Association obligatoire à un client et une succursale.
+    - Détection de conflits (policy_number unique).
+    - Indicateurs (polices actives, primes totales, échéances).
+
+2.3 Reporting & supervision
+    - Tableau de bord synthétique (nombre de clients, polices, primes collectées, répartition par succursale).
+    - Graphique simple des primes par client pour préparer les comités de pilotage.
+
+3. Architecture de la solution
+------------------------------
+- Architecture 3 tiers : Front React (Vite) ⇄ API REST Django ⇄ Base SQLite (démo) ou PostgreSQL (prod).
+- Communication via JSON/HTTPS. CORS activé pour les domaines front.
+- Déploiement de référence : backend sur serveur/app service (gunicorn + nginx), frontend en SPA statique (Vercel/Netlify) ou hébergement mutualisé.
+- Gestion des dépendances : pip/venv pour Django, npm pour React.
+
+4. Modèle de données
+--------------------
+4.1 Entités principales
+    - Branch(id, code, name, city, address, phone, contact_email, created_at, updated_at)
+    - Client(id, first_name, last_name, gender, email, phone, address, city, national_id, branch_id, created_at, updated_at)
+    - InsurancePolicy(id, policy_number, product_name, policy_type, client_id, branch_id, premium_amount, coverage_amount, start_date, end_date, status, notes, created_at, updated_at)
+
+4.2 Contraintes et règles
+    - Relations : Branch 1—n Clients, Client 1—n Policies, Branch 1—n Policies.
+    - Valeurs contrôlées : policy_type et status via listes fermées.
+    - Suppressions : cascade côté policies → clients ; protection sur Branch pour éviter la suppression accidentelle d’une succursale utilisée.
+
+5. API REST (résumé)
+--------------------
+Base URL : /api/
+- GET /branches/ : liste des succursales.
+- GET/POST /clients/ : consultation et création de clients.
+- PUT/DELETE /clients/{id}/ : mise à jour / suppression.
+- GET/POST /policies/ : consultation et création des polices.
+- PUT/DELETE /policies/{id}/ : mise à jour / suppression.
+- GET /policies/dashboard/ : agrégats (clients, polices actives, primes totales, répartition succursales).
+Réponses JSON, codes HTTP standards (200, 201, 400, 404, 500). Validation assurée par DRF. Tests unitaires couvrant les scénarios critiques CRUD.
+
+6. Interface utilisateur
+------------------------
+- Single Page Application avec layout responsive (grid 12 colonnes).
+- Sections : Hero (contexte + CTA), cartes KPI, formulaires combinés clients/polices, tableaux réactifs (actions inline), graphique interactif (Recharts).
+- UX attendue : transitions fluides (Framer Motion), feedback visuel (notifications, loaders), design neutre mettant en avant les chiffres pour le comité de direction.
+
+
